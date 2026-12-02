@@ -3566,7 +3566,7 @@ void HandleUI(void)
 			}
 		}
 
-		if(!hold_cnt && reboot_req) fpga_load_rbf("menu.rbf");
+		if(!hold_cnt && reboot_req) fpga_load_rbf(0);
 		break;
 
 	case MENU_VIDEOPROC1:
@@ -8843,7 +8843,7 @@ void HandleUI(void)
 			menustate = MENU_MISC1;
 		}
 
-		if (!hold_cnt && reboot_req) fpga_load_rbf("menu.rbf");
+		if (!hold_cnt && reboot_req) fpga_load_rbf(0);
 		break;
 
 	case MENU_JOYSYSMAP:
