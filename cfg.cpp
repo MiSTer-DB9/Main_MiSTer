@@ -158,6 +158,7 @@ static const ini_var_t ini_vars[] =
 	// [MiSTer-DB9 END]
 	{ "KEYBOARD_AS_JOYSTICK", (void*)(cfg.keyboard_as_joystick), HEX32ARR, 0, 0xFFFFFFFF },
 	{ "SANITY_CHECK", (void *)(&(cfg.sanity_check)), UINT8, 0, 1 },
+	{ "REMEMBER_LAST_CORE", (void *)(&(cfg.remember_last_core)), UINT8, 0, 1 },
 };
 
 static const int nvars = (int)(sizeof(ini_vars) / sizeof(ini_var_t));

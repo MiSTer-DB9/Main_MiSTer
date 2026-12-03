@@ -126,6 +126,7 @@ typedef struct {
 	// [MiSTer-DB9 END]
 	uint32_t keyboard_as_joystick[256];
 	uint8_t sanity_check;
+	uint8_t remember_last_core;
 } cfg_t;
 
 extern cfg_t cfg;
