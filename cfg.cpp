@@ -535,15 +535,15 @@ static char cfg_alt_names[CFG_ALT_MAX][128] = {};
 static int cfg_alt_num = 0;
 
 static void cfg_scan_dir(const char *dir, int root, int max)
-		{
+{
 	DIR *d = opendir(root ? getRootDir() : getFullPath(dir));
 	if (!d) return;
 
 	int base = cfg_alt_num, num = 0;
-			struct dirent *de;
+	struct dirent *de;
 	while ((de = readdir(d)))
-			{
-				int len = strlen(de->d_name);
+	{
+		int len = strlen(de->d_name);
 		if (de->d_name[0] == '.' || de->d_type == DT_DIR || len < 5 || strcasecmp(de->d_name + len - 4, ".ini")) continue;
 		if (root && strncasecmp(de->d_name, "MiSTer_", 7)) continue;
 
@@ -557,13 +557,13 @@ static void cfg_scan_dir(const char *dir, int root, int max)
 		int last = (num < max) ? num++ : max - 1;
 		for (int i = last; i > pos; i--) strcpy(cfg_alt_names[base + i], cfg_alt_names[base + i - 1]);
 		strcpy(cfg_alt_names[base + pos], name);
-			}
-			closedir(d);
+	}
+	closedir(d);
 	cfg_alt_num = base + num;
-		}
+}
 
 static void cfg_scan_names()
-		{
+{
 	static int done = 0;
 	if (done) return;
 	done = 1;
@@ -571,7 +571,7 @@ static void cfg_scan_names()
 	cfg_scan_dir("", 1, 3);
 	cfg_alt_num = 3;
 	cfg_scan_dir(CFG_INI_DIR, 0, CFG_ALT_MAX - cfg_alt_num);
-	}
+}
 
 int cfg_get_count()
 {

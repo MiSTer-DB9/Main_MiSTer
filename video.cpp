@@ -1889,11 +1889,11 @@ static bool read_edid_segment(uint8_t segment, uint8_t *buf)
 		if (status >= 0 && (status & 4))
 		{
 			i2c_smbus_write_byte_data(hdmi_main_fd, 0x96, 4);
-	for (uint16_t i = 0; i < 256; i++)
-	{
-		int value = i2c_smbus_read_byte_data(hdmi_edid_fd, (uint8_t)i);
-		buf[i] = (value < 0) ? 0 : (uint8_t)value;
-	}
+			for (uint16_t i = 0; i < 256; i++)
+			{
+				int value = i2c_smbus_read_byte_data(hdmi_edid_fd, (uint8_t)i);
+				buf[i] = (value < 0) ? 0 : (uint8_t)value;
+			}
 
 			i2c_smbus_write_byte_data(hdmi_main_fd, 0xC9, 0x03);
 			return true;
@@ -1943,7 +1943,7 @@ static int read_edid(bool force = false)
 			cache_raw_edid_mfg_id(buf);
 			printf("Invalid EDID: incorrect header.\n");
 			hexdump(buf, 256, 0);
-	}
+		}
 		else
 		{
 			printf("Invalid EDID: no DDC response.\n");
@@ -2833,7 +2833,7 @@ void video_poll()
 		if (clear_mask) i2c_smbus_write_byte_data(hdmi_main_fd, 0x96, clear_mask);
 
 		if (irq_status & (0x80 | 0x40))
-			{
+		{
 			uint8_t current_status = i2c_smbus_read_byte_data(hdmi_main_fd, 0x42);
 
 			bool hpd_high = (current_status & 0x40) != 0; // Bit 6: HPD pin level
@@ -2846,8 +2846,8 @@ void video_poll()
 				hdmi_need_init = 1;
 				if (hdmi_power)
 				{
-				printf("[HDMI] HPD and Monitor Sense Stable. Power up, re-initializing...\n");
-				video_hdmi_power(1);
+					printf("[HDMI] HPD and Monitor Sense Stable. Power up, re-initializing...\n");
+					video_hdmi_power(1);
 				}
 				else
 				{
@@ -3210,7 +3210,7 @@ static uint64_t calc_frame_locked_phase(uint64_t fsc_num, uint64_t fsc_den,
 		fsc_den * 100000000ULL
 	);
 
-	// Calculate round(frame_cycles * 2^40 / frame_clocks). 
+	// Calculate round(frame_cycles * 2^40 / frame_clocks).
 	// The whole-number quotient contributes only
 	// multiples of 2^40, which disappear under the 40-bit mask.
 	const uint64_t frame_remainder = frame_cycles % frame_clocks;
