@@ -1579,6 +1579,7 @@ void user_io_init(const char *path, const char *xml)
 	bebox_enet_stop();
 	skinkmax_enet_stop();
 	skinkmax_share_stop();
+	pentium_enet_stop();
 
 	// we need to set the directory to where the XML file (MRA) is
 	// not the RBF. The RBF will be in arcade, which the user shouldn't
@@ -1701,6 +1702,7 @@ void user_io_init(const char *path, const char *xml)
 	is_xl1200();
 	is_bebox();
 	is_skinkmax();
+	is_pentium_pc();
 	is_marty();
 	is_pcfx();
 	is_playdia();
@@ -1816,6 +1818,7 @@ void user_io_init(const char *path, const char *xml)
 					skinkmax_enet_start();
 					skinkmax_share_start();
 				}
+				if (is_pentium_pc()) pentium_enet_start();
 
 				if (xml && isXmlName(xml) == 1)
 				{
@@ -2464,6 +2467,7 @@ int user_io_file_mount(const char *name, unsigned char index, char pre, int pre_
 				if (ret) ret = decalpha_mount_hook(index, name, &sd_image[index], &writable);
 			if (ret) ret = next_mount_hook(index, name, &sd_image[index], &writable);
 				if (ret) ret = a3_mount_hook(index, name, &sd_image[index], &writable);
+				if (ret) ret = pentium_mount_hook(index, name, &sd_image[index], &writable);
 
 				// Falcon SCSI slots: image registration, CD cue/bin translation (support/falcon)
 				if (ret) ret = falcon_scsi_mount_hook(index, name, &sd_image[index], &writable);
@@ -2487,6 +2491,7 @@ int user_io_file_mount(const char *name, unsigned char index, char pre, int pre_
 	{
 		FileClose(&sd_image[index]);
 		c64_closeGCR(index);
+		iigs_unmount(index);
 		mac_cdrom_unmount(index);
 		sun_unmount(index);
 		firebeat_unmount(index);
@@ -2496,6 +2501,7 @@ int user_io_file_mount(const char *name, unsigned char index, char pre, int pre_
 		decalpha_unmount(index);
 		next_unmount(index);
 		a3_unmount(index);
+		pentium_unmount(index);
 		falcon_scsi_unmount(index);
 		st_fdd_unmount(index);
 	}
@@ -2563,7 +2569,11 @@ int user_io_file_mount(const char *name, unsigned char index, char pre, int pre_
 	DisableIO();
 
 	// notify core of possible sd image change
-	spi_uio_cmd8(UIO_SET_SDSTAT, (1 << index) | (writable ? 0 : 0x80));
+	// Slots 8 and up need the high byte: cut to 8 bits, the notice is 0, which
+	// hps_io takes as a mount of slot 0. Bit 7 stays the read-only flag.
+	const uint16_t sdstat = (1 << index) | (writable ? 0 : 0x80);
+	if (index < 8) spi_uio_cmd8(UIO_SET_SDSTAT, sdstat);
+	else spi_uio_cmd16(UIO_SET_SDSTAT, sdstat);
 	return ret ? 1 : 0;
 }
 
